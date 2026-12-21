@@ -398,10 +398,13 @@ func (n *NormalizationData) removeHTMLTags() {
 		}
 
 		if textLen > j && n.NormalizedText[j] == '<' { // forbidden char. This is not the tag you are looking for.
-			if n.NormalizedText[j-1] == '<' { // this was a <<, so move ahead
+			if j > i && n.NormalizedText[j-1] == '<' { // this was a <<, so move ahead
 				j++
 			}
 			next = j + 1
+			if next >= textLen {
+				break // nothing left to search
+			}
 			continue
 		}
 
