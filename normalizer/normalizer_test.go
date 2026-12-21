@@ -439,6 +439,63 @@ func TestNormalizationData_NormalizeText_removeHTMLTags(t *testing.T) {
 	}
 }
 
+func TestNormalizationData_NormalizeText_removeHTMLTagsBounds(t *testing.T) {
+	tcs := []struct {
+		name string
+		n    *NormalizationData
+		e    *NormalizationData
+	}{
+		{
+			name: "text ending in <<",
+			n: &NormalizationData{
+				OriginalText: "foo <<",
+			},
+			e: &NormalizationData{
+				NormalizedText: "foo <<",
+			},
+		},
+		{
+			name: "lone < at start of text",
+			n: &NormalizationData{
+				OriginalText: "<",
+			},
+			e: &NormalizationData{
+				NormalizedText: "<",
+			},
+		},
+		{
+			name: "lone < followed by text ending in <<",
+			n: &NormalizationData{
+				OriginalText: "a < b <<",
+			},
+			e: &NormalizationData{
+				NormalizedText: "a < b <<",
+			},
+		},
+		{
+			name: "html tags are still replaced",
+			n: &NormalizationData{
+				OriginalText: "a <b>bold</b> c",
+			},
+			e: &NormalizationData{
+				NormalizedText: "a ♢bold♢ c",
+			},
+		},
+	}
+
+	for _, tc := range tcs {
+		t.Run(tc.name, func(t *testing.T) {
+			err := tc.n.NormalizeText()
+			if err != nil {
+				t.Fatalf("Normalize error: %v", err)
+			}
+			if d := cmp.Diff(tc.e.NormalizedText, tc.n.NormalizedText); d != "" {
+				t.Errorf("Didn't get expected Normalized text: %s", fmt.Sprintf("(-want, +got): %s", d))
+			}
+		})
+	}
+}
+
 func TestNormalizationData_NormalizeText_replaceDashLikeCharacters(t *testing.T) {
 	tcs := []struct {
 		name string
